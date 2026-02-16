@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Axion | Login{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+
+{% block content %}
+<div class="bg-orb bg-orb-left" aria-hidden="true"></div>
+<div class="bg-orb bg-orb-right" aria-hidden="true"></div>
+
+<main class="container" style="padding-top: 4rem; max-width: 34rem;">
+    <section class="panel" style="padding: 2rem;">
+        <p class="eyebrow">Welcome back</p>
+        <h1 style="margin-top: 1rem; font-family: 'Space Grotesk', sans-serif;">Login</h1>
+
+        <form method="post" style="display: grid; gap: 1rem; margin-top: 1.25rem;">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <label style="display: grid; gap: .35rem;">
+                    <span>{{ field.label }}</span>
+                    {{ field }}
+                    {{ field.errors }}
+                </label>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">Sign in</button>
+        </form>
+
+        <p style="margin-top: 1rem; color: var(--text-secondary);">
+            Need an account? <a href="{% url 'signup' %}" style="color: var(--brand);">Create one</a>
+        </p>
+    </section>
+</main>
+{% endblock %}
