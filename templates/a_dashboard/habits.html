@@ -1,0 +1,181 @@
+{% extends "a_dashboard/base.html" %}
+
+{% block dashboard_content %}
+<div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <div class="flex flex-col gap-8">
+        <div class="flex items-start justify-between">
+            <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="bar-chart-3" class="h-5 w-5 text-primary"></i>
+                    <h1 class="font-serif text-2xl tracking-tight text-foreground lg:text-3xl">Habits</h1>
+                </div>
+                <p class="text-sm text-muted-foreground">Consistency builds character</p>
+            </div>
+            <div class="flex flex-col items-end gap-0.5">
+                <span id="habits-completed" class="text-2xl font-semibold tabular-nums text-foreground">0/0</span>
+                <span class="text-xs text-muted-foreground">done today</span>
+            </div>
+        </div>
+
+        <div class="h-1.5 w-full rounded-full bg-border">
+            <div id="habits-progress" class="h-1.5 rounded-full bg-primary transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div id="habits-list" class="flex flex-col gap-3">
+            <article data-habit-item data-done="false" class="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-border/80">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <button type="button" data-habit-toggle class="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-border transition-colors hover:border-muted-foreground/40" aria-label="Mark Meditate as complete">
+                            <span data-habit-check class="hidden h-3.5 w-3.5 rounded-sm bg-primary-foreground"></span>
+                        </button>
+                        <span data-habit-name class="text-sm font-medium text-muted-foreground transition-colors">Meditate</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="flame" class="h-3.5 w-3.5 text-primary/70"></i>
+                        <span class="text-xs font-medium tabular-nums text-muted-foreground">12d</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">M</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">T</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">W</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-border/40"></span><span class="text-[10px] text-muted-foreground/50">T</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">F</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">S</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-border/40"></span><span class="text-[10px] text-muted-foreground/50">S</span></div>
+                </div>
+            </article>
+
+            <article data-habit-item data-done="true" class="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-border/80">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <button type="button" data-habit-toggle class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-primary text-primary-foreground" aria-label="Mark Exercise as incomplete">
+                            <i data-lucide="check" class="h-3.5 w-3.5"></i>
+                        </button>
+                        <span data-habit-name class="text-sm font-medium text-foreground transition-colors">Exercise</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="flame" class="h-3.5 w-3.5 text-primary/70"></i>
+                        <span class="text-xs font-medium tabular-nums text-muted-foreground">8d</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">M</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-border/40"></span><span class="text-[10px] text-muted-foreground/50">T</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">W</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">T</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">F</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-border/40"></span><span class="text-[10px] text-muted-foreground/50">S</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-border/40"></span><span class="text-[10px] text-muted-foreground/50">S</span></div>
+                </div>
+            </article>
+
+            <article data-habit-item data-done="false" class="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-border/80">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <button type="button" data-habit-toggle class="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-border transition-colors hover:border-muted-foreground/40" aria-label="Mark Read 30 min as complete">
+                            <span data-habit-check class="hidden h-3.5 w-3.5 rounded-sm bg-primary-foreground"></span>
+                        </button>
+                        <span data-habit-name class="text-sm font-medium text-muted-foreground transition-colors">Read 30 min</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="flame" class="h-3.5 w-3.5 text-primary/70"></i>
+                        <span class="text-xs font-medium tabular-nums text-muted-foreground">15d</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">M</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">T</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">W</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">T</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">F</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">S</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-border/40"></span><span class="text-[10px] text-muted-foreground/50">S</span></div>
+                </div>
+            </article>
+
+            <article data-habit-item data-done="true" class="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-border/80">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <button type="button" data-habit-toggle class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-primary text-primary-foreground" aria-label="Mark Journal as incomplete">
+                            <i data-lucide="check" class="h-3.5 w-3.5"></i>
+                        </button>
+                        <span data-habit-name class="text-sm font-medium text-foreground transition-colors">Journal</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="flame" class="h-3.5 w-3.5 text-primary/70"></i>
+                        <span class="text-xs font-medium tabular-nums text-muted-foreground">5d</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-border/40"></span><span class="text-[10px] text-muted-foreground/50">M</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">T</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-border/40"></span><span class="text-[10px] text-muted-foreground/50">W</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">T</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-primary/30"></span><span class="text-[10px] text-muted-foreground/50">F</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-border/40"></span><span class="text-[10px] text-muted-foreground/50">S</span></div>
+                    <div class="flex flex-1 flex-col items-center gap-1"><span class="h-6 w-full rounded-md bg-border/40"></span><span class="text-[10px] text-muted-foreground/50">S</span></div>
+                </div>
+            </article>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block dashboard_extra_js %}
+<script>
+    (() => {
+        const list = document.getElementById("habits-list");
+        const completedEl = document.getElementById("habits-completed");
+        const progressEl = document.getElementById("habits-progress");
+        if (!list || !completedEl || !progressEl) return;
+
+        const getHabits = () => [...list.querySelectorAll("[data-habit-item]")];
+
+        const updateCard = (card) => {
+            const done = card.dataset.done === "true";
+            const toggle = card.querySelector("[data-habit-toggle]");
+            const name = card.querySelector("[data-habit-name]");
+
+            if (done) {
+                toggle.classList.remove("border", "border-border", "hover:border-muted-foreground/40");
+                toggle.classList.add("bg-primary", "text-primary-foreground");
+                toggle.innerHTML = '<i data-lucide="check" class="h-3.5 w-3.5"></i>';
+                name.classList.remove("text-muted-foreground");
+                name.classList.add("text-foreground");
+                toggle.setAttribute("aria-label", `Mark ${name.textContent} as incomplete`);
+            } else {
+                toggle.classList.remove("bg-primary", "text-primary-foreground");
+                toggle.classList.add("border", "border-border", "hover:border-muted-foreground/40");
+                toggle.innerHTML = '<span class="hidden h-3.5 w-3.5 rounded-sm bg-primary-foreground"></span>';
+                name.classList.remove("text-foreground");
+                name.classList.add("text-muted-foreground");
+                toggle.setAttribute("aria-label", `Mark ${name.textContent} as complete`);
+            }
+        };
+
+        const updateSummary = () => {
+            const habits = getHabits();
+            const completed = habits.filter((card) => card.dataset.done === "true").length;
+            completedEl.textContent = `${completed}/${habits.length}`;
+            progressEl.style.width = `${(completed / habits.length) * 100}%`;
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        };
+
+        list.addEventListener("click", (event) => {
+            const toggle = event.target.closest("[data-habit-toggle]");
+            if (!toggle) return;
+
+            const card = toggle.closest("[data-habit-item]");
+            card.dataset.done = card.dataset.done === "true" ? "false" : "true";
+            updateCard(card);
+            updateSummary();
+        });
+
+        getHabits().forEach(updateCard);
+        updateSummary();
+    })();
+</script>
+{% endblock %}

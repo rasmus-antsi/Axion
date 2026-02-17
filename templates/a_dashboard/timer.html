@@ -1,0 +1,209 @@
+{% extends "a_dashboard/base.html" %}
+
+{% block dashboard_content %}
+<div class="mx-auto max-w-xl px-4 py-8 sm:px-6 lg:px-8 lg:py-16">
+    <div class="flex flex-col items-center gap-10">
+        <div class="flex flex-col items-center gap-1 text-center">
+            <h1 class="font-serif text-2xl tracking-tight text-foreground lg:text-3xl">Focus Timer</h1>
+            <p class="text-sm text-muted-foreground">Deep work, distraction free</p>
+        </div>
+
+        <div id="timer-mode-switcher" class="flex items-center gap-1.5 rounded-2xl border border-border bg-card p-1.5">
+            <button type="button" data-timer-mode="focus" data-duration="1500" class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-all">
+                <i data-lucide="brain" class="h-3.5 w-3.5"></i>
+                Focus
+            </button>
+            <button type="button" data-timer-mode="short" data-duration="300" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium text-muted-foreground transition-all hover:text-foreground">
+                <i data-lucide="coffee" class="h-3.5 w-3.5"></i>
+                Short Break
+            </button>
+            <button type="button" data-timer-mode="long" data-duration="900" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium text-muted-foreground transition-all hover:text-foreground">
+                <i data-lucide="clock-3" class="h-3.5 w-3.5"></i>
+                Long Break
+            </button>
+        </div>
+
+        <div class="relative flex items-center justify-center">
+            <svg class="-rotate-90" width="320" height="320" viewBox="0 0 320 320" aria-hidden="true">
+                <circle cx="160" cy="160" r="140" fill="none" stroke="currentColor" stroke-width="4" class="text-border"></circle>
+                <circle
+                    id="timer-progress"
+                    cx="160"
+                    cy="160"
+                    r="140"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    class="text-primary transition-all duration-1000"
+                ></circle>
+            </svg>
+            <div class="absolute flex flex-col items-center gap-2">
+                <span id="timer-display" class="text-6xl font-light tabular-nums tracking-tight text-foreground lg:text-7xl">25:00</span>
+                <span id="timer-label" class="text-xs uppercase tracking-widest text-muted-foreground">Focus</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button
+                type="button"
+                id="timer-reset"
+                class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
+                aria-label="Reset timer"
+            >
+                <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+            </button>
+            <button
+                type="button"
+                id="timer-toggle"
+                class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+                aria-label="Start timer"
+            >
+                <i data-lucide="play" class="h-6 w-6 ml-0.5"></i>
+            </button>
+            <div class="h-12 w-12" aria-hidden="true"></div>
+        </div>
+
+        <section class="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card px-8 py-5">
+            <span class="text-xs font-medium uppercase tracking-widest text-muted-foreground">Sessions today</span>
+            <div id="timer-session-dots" class="flex items-center gap-2">
+                <span data-session-dot="0" class="h-3 w-3 rounded-full bg-primary"></span>
+                <span data-session-dot="1" class="h-3 w-3 rounded-full bg-primary"></span>
+                <span data-session-dot="2" class="h-3 w-3 rounded-full bg-primary"></span>
+                <span data-session-dot="3" class="h-3 w-3 rounded-full bg-border"></span>
+                <span data-session-dot="4" class="h-3 w-3 rounded-full bg-border"></span>
+                <span data-session-dot="5" class="h-3 w-3 rounded-full bg-border"></span>
+            </div>
+            <span id="timer-sessions-label" class="text-lg font-semibold tabular-nums text-foreground">3 <span class="text-sm font-normal text-muted-foreground">/ 6</span></span>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block dashboard_extra_js %}
+<script>
+    (() => {
+        const modeButtons = [...document.querySelectorAll("[data-timer-mode]")];
+        const display = document.getElementById("timer-display");
+        const label = document.getElementById("timer-label");
+        const progress = document.getElementById("timer-progress");
+        const toggle = document.getElementById("timer-toggle");
+        const reset = document.getElementById("timer-reset");
+        const sessionsLabel = document.getElementById("timer-sessions-label");
+        const sessionDots = [...document.querySelectorAll("[data-session-dot]")];
+
+        if (!modeButtons.length || !display || !label || !progress || !toggle || !reset || !sessionsLabel || !sessionDots.length) return;
+
+        const circumference = 2 * Math.PI * 140;
+        progress.setAttribute("stroke-dasharray", String(circumference));
+
+        const modeMeta = {
+            focus: { label: "Focus", duration: 1500 },
+            short: { label: "Short Break", duration: 300 },
+            long: { label: "Long Break", duration: 900 },
+        };
+
+        let mode = "focus";
+        let timeLeft = modeMeta[mode].duration;
+        let isRunning = false;
+        let sessions = 3;
+        let timerId = null;
+
+        const format = (seconds) => {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        };
+
+        const stop = () => {
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
+            }
+        };
+
+        const renderSessions = () => {
+            sessionDots.forEach((dot, index) => {
+                dot.classList.toggle("bg-primary", index < sessions);
+                dot.classList.toggle("bg-border", index >= sessions);
+            });
+            sessionsLabel.innerHTML = `${sessions} <span class="text-sm font-normal text-muted-foreground">/ 6</span>`;
+        };
+
+        const renderModes = () => {
+            modeButtons.forEach((button) => {
+                const active = button.dataset.timerMode === mode;
+                button.classList.toggle("bg-primary", active);
+                button.classList.toggle("text-primary-foreground", active);
+                button.classList.toggle("text-muted-foreground", !active);
+                button.classList.toggle("hover:text-foreground", !active);
+            });
+        };
+
+        const render = () => {
+            display.textContent = format(timeLeft);
+            label.textContent = modeMeta[mode].label;
+            const total = modeMeta[mode].duration;
+            const ratio = (total - timeLeft) / total;
+            progress.setAttribute("stroke-dashoffset", String(circumference * (1 - ratio)));
+
+            toggle.setAttribute("aria-label", isRunning ? "Pause timer" : "Start timer");
+            toggle.innerHTML = isRunning
+                ? '<i data-lucide="pause" class="h-6 w-6"></i>'
+                : '<i data-lucide="play" class="h-6 w-6 ml-0.5"></i>';
+
+            renderModes();
+            renderSessions();
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        };
+
+        const switchMode = (nextMode) => {
+            mode = nextMode;
+            isRunning = false;
+            stop();
+            timeLeft = modeMeta[mode].duration;
+            render();
+        };
+
+        modeButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                switchMode(button.dataset.timerMode);
+            });
+        });
+
+        toggle.addEventListener("click", () => {
+            isRunning = !isRunning;
+
+            if (isRunning) {
+                timerId = setInterval(() => {
+                    timeLeft -= 1;
+                    if (timeLeft <= 0) {
+                        timeLeft = 0;
+                        isRunning = false;
+                        stop();
+                        if (mode === "focus") {
+                            sessions = Math.min(6, sessions + 1);
+                        }
+                    }
+                    render();
+                }, 1000);
+            } else {
+                stop();
+            }
+
+            render();
+        });
+
+        reset.addEventListener("click", () => {
+            isRunning = false;
+            stop();
+            timeLeft = modeMeta[mode].duration;
+            render();
+        });
+
+        render();
+    })();
+</script>
+{% endblock %}

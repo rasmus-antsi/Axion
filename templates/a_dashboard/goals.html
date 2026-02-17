@@ -1,0 +1,254 @@
+{% extends "a_dashboard/base.html" %}
+
+{% block dashboard_content %}
+<div class="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <div class="flex flex-col gap-8">
+        <div class="flex items-start justify-between">
+            <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="target" class="h-5 w-5 text-primary"></i>
+                    <h1 class="font-serif text-2xl tracking-tight text-foreground lg:text-3xl">Goals</h1>
+                </div>
+                <p class="text-sm text-muted-foreground">Set intentions. Take action. Reflect.</p>
+            </div>
+            <div class="flex flex-col items-end gap-1">
+                <span id="goals-count" class="text-2xl font-semibold tabular-nums text-foreground">0/0</span>
+                <span class="text-xs text-muted-foreground">completed</span>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <div class="h-1.5 w-full rounded-full bg-border">
+                <div id="goals-progress" class="h-1.5 rounded-full bg-primary transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="goals-percent" class="text-xs tabular-nums text-muted-foreground">0% complete today</span>
+        </div>
+
+        <div id="goals-categories" class="flex items-center gap-2 overflow-x-auto pb-1">
+            <button type="button" data-goal-category="all" class="rounded-full bg-primary px-4 py-1.5 text-xs font-medium capitalize text-primary-foreground">all</button>
+            <button type="button" data-goal-category="work" class="rounded-full bg-secondary px-4 py-1.5 text-xs font-medium capitalize text-muted-foreground transition-colors hover:text-foreground">work</button>
+            <button type="button" data-goal-category="learning" class="rounded-full bg-secondary px-4 py-1.5 text-xs font-medium capitalize text-muted-foreground transition-colors hover:text-foreground">learning</button>
+            <button type="button" data-goal-category="focus" class="rounded-full bg-secondary px-4 py-1.5 text-xs font-medium capitalize text-muted-foreground transition-colors hover:text-foreground">focus</button>
+            <button type="button" data-goal-category="health" class="rounded-full bg-secondary px-4 py-1.5 text-xs font-medium capitalize text-muted-foreground transition-colors hover:text-foreground">health</button>
+        </div>
+
+        <div id="goals-list" class="flex flex-col gap-1">
+            <div data-goal-item data-category="work" data-done="false" class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-card">
+                <button type="button" data-goal-done class="shrink-0" aria-label="Mark as complete">
+                    <span data-goal-indicator class="block h-5 w-5 rounded-full border border-muted-foreground/40"></span>
+                </button>
+                <div class="flex flex-1 flex-col gap-0.5">
+                    <span data-goal-text class="text-sm text-foreground transition-all">Finish project proposal draft</span>
+                    <span data-goal-category-label class="text-xs capitalize text-muted-foreground/50">work</span>
+                </div>
+                <button type="button" data-goal-remove class="shrink-0 opacity-0 transition-opacity group-hover:opacity-100" aria-label="Remove goal">
+                    <i data-lucide="trash-2" class="h-3.5 w-3.5 text-muted-foreground/50 hover:text-destructive"></i>
+                </button>
+            </div>
+
+            <div data-goal-item data-category="learning" data-done="true" class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-card">
+                <button type="button" data-goal-done class="shrink-0" aria-label="Mark as incomplete">
+                    <span data-goal-indicator class="block h-5 w-5 rounded-full bg-primary"></span>
+                </button>
+                <div class="flex flex-1 flex-col gap-0.5">
+                    <span data-goal-text class="text-sm text-muted-foreground line-through decoration-muted-foreground/30 transition-all">Review and organize weekly notes</span>
+                    <span data-goal-category-label class="text-xs capitalize text-muted-foreground/50">learning</span>
+                </div>
+                <button type="button" data-goal-remove class="shrink-0 opacity-0 transition-opacity group-hover:opacity-100" aria-label="Remove goal">
+                    <i data-lucide="trash-2" class="h-3.5 w-3.5 text-muted-foreground/50 hover:text-destructive"></i>
+                </button>
+            </div>
+
+            <div data-goal-item data-category="focus" data-done="false" class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-card">
+                <button type="button" data-goal-done class="shrink-0" aria-label="Mark as complete">
+                    <span data-goal-indicator class="block h-5 w-5 rounded-full border border-muted-foreground/40"></span>
+                </button>
+                <div class="flex flex-1 flex-col gap-0.5">
+                    <span data-goal-text class="text-sm text-foreground transition-all">45-minute deep work session</span>
+                    <span data-goal-category-label class="text-xs capitalize text-muted-foreground/50">focus</span>
+                </div>
+                <button type="button" data-goal-remove class="shrink-0 opacity-0 transition-opacity group-hover:opacity-100" aria-label="Remove goal">
+                    <i data-lucide="trash-2" class="h-3.5 w-3.5 text-muted-foreground/50 hover:text-destructive"></i>
+                </button>
+            </div>
+
+            <div data-goal-item data-category="learning" data-done="false" class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-card">
+                <button type="button" data-goal-done class="shrink-0" aria-label="Mark as complete">
+                    <span data-goal-indicator class="block h-5 w-5 rounded-full border border-muted-foreground/40"></span>
+                </button>
+                <div class="flex flex-1 flex-col gap-0.5">
+                    <span data-goal-text class="text-sm text-foreground transition-all">Read 20 pages of current book</span>
+                    <span data-goal-category-label class="text-xs capitalize text-muted-foreground/50">learning</span>
+                </div>
+                <button type="button" data-goal-remove class="shrink-0 opacity-0 transition-opacity group-hover:opacity-100" aria-label="Remove goal">
+                    <i data-lucide="trash-2" class="h-3.5 w-3.5 text-muted-foreground/50 hover:text-destructive"></i>
+                </button>
+            </div>
+
+            <div data-goal-item data-category="health" data-done="true" class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-card">
+                <button type="button" data-goal-done class="shrink-0" aria-label="Mark as incomplete">
+                    <span data-goal-indicator class="block h-5 w-5 rounded-full bg-primary"></span>
+                </button>
+                <div class="flex flex-1 flex-col gap-0.5">
+                    <span data-goal-text class="text-sm text-muted-foreground line-through decoration-muted-foreground/30 transition-all">Plan meals for the week</span>
+                    <span data-goal-category-label class="text-xs capitalize text-muted-foreground/50">health</span>
+                </div>
+                <button type="button" data-goal-remove class="shrink-0 opacity-0 transition-opacity group-hover:opacity-100" aria-label="Remove goal">
+                    <i data-lucide="trash-2" class="h-3.5 w-3.5 text-muted-foreground/50 hover:text-destructive"></i>
+                </button>
+            </div>
+
+            <div data-goal-item data-category="health" data-done="true" class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-card">
+                <button type="button" data-goal-done class="shrink-0" aria-label="Mark as incomplete">
+                    <span data-goal-indicator class="block h-5 w-5 rounded-full bg-primary"></span>
+                </button>
+                <div class="flex flex-1 flex-col gap-0.5">
+                    <span data-goal-text class="text-sm text-muted-foreground line-through decoration-muted-foreground/30 transition-all">Complete morning stretches</span>
+                    <span data-goal-category-label class="text-xs capitalize text-muted-foreground/50">health</span>
+                </div>
+                <button type="button" data-goal-remove class="shrink-0 opacity-0 transition-opacity group-hover:opacity-100" aria-label="Remove goal">
+                    <i data-lucide="trash-2" class="h-3.5 w-3.5 text-muted-foreground/50 hover:text-destructive"></i>
+                </button>
+            </div>
+        </div>
+
+        <form id="goals-form" class="flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
+            <input
+                id="goals-input"
+                type="text"
+                placeholder="What do you want to accomplish?"
+                class="flex-1 bg-transparent px-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none"
+            >
+            <button type="submit" class="inline-flex items-center rounded-xl bg-primary px-3 py-2 text-sm text-primary-foreground transition-colors hover:bg-primary/90">
+                <i data-lucide="plus" class="mr-1 h-3.5 w-3.5"></i>
+                Add
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block dashboard_extra_js %}
+<script>
+    (() => {
+        const list = document.getElementById("goals-list");
+        const categoryButtons = document.querySelectorAll("[data-goal-category]");
+        const input = document.getElementById("goals-input");
+        const form = document.getElementById("goals-form");
+        const count = document.getElementById("goals-count");
+        const progress = document.getElementById("goals-progress");
+        const percent = document.getElementById("goals-percent");
+
+        if (!list || !categoryButtons.length || !input || !form || !count || !progress || !percent) return;
+
+        let selectedCategory = "all";
+
+        const getItems = () => [...list.querySelectorAll("[data-goal-item]")];
+
+        const updateGoalVisual = (item) => {
+            const done = item.dataset.done === "true";
+            const indicator = item.querySelector("[data-goal-indicator]");
+            const text = item.querySelector("[data-goal-text]");
+            const button = item.querySelector("[data-goal-done]");
+
+            if (done) {
+                indicator.classList.remove("border", "border-muted-foreground/40");
+                indicator.classList.add("bg-primary");
+                text.classList.remove("text-foreground");
+                text.classList.add("text-muted-foreground", "line-through", "decoration-muted-foreground/30");
+                button.setAttribute("aria-label", "Mark as incomplete");
+            } else {
+                indicator.classList.add("border", "border-muted-foreground/40");
+                indicator.classList.remove("bg-primary");
+                text.classList.remove("text-muted-foreground", "line-through", "decoration-muted-foreground/30");
+                text.classList.add("text-foreground");
+                button.setAttribute("aria-label", "Mark as complete");
+            }
+        };
+
+        const updateSummary = () => {
+            const items = getItems();
+            const total = items.length;
+            const completed = items.filter((item) => item.dataset.done === "true").length;
+            const value = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            count.textContent = `${completed}/${total}`;
+            progress.style.width = `${value}%`;
+            percent.textContent = `${value}% complete today`;
+
+            items.forEach((item) => {
+                const shouldShow = selectedCategory === "all" || item.dataset.category === selectedCategory;
+                item.classList.toggle("hidden", !shouldShow);
+            });
+        };
+
+        categoryButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                selectedCategory = button.dataset.goalCategory;
+
+                categoryButtons.forEach((item) => {
+                    item.classList.remove("bg-primary", "text-primary-foreground");
+                    item.classList.add("bg-secondary", "text-muted-foreground");
+                });
+
+                button.classList.add("bg-primary", "text-primary-foreground");
+                button.classList.remove("bg-secondary", "text-muted-foreground");
+                updateSummary();
+            });
+        });
+
+        list.addEventListener("click", (event) => {
+            const doneButton = event.target.closest("[data-goal-done]");
+            const removeButton = event.target.closest("[data-goal-remove]");
+
+            if (doneButton) {
+                const item = doneButton.closest("[data-goal-item]");
+                item.dataset.done = item.dataset.done === "true" ? "false" : "true";
+                updateGoalVisual(item);
+                updateSummary();
+                return;
+            }
+
+            if (removeButton) {
+                removeButton.closest("[data-goal-item]")?.remove();
+                updateSummary();
+            }
+        });
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const value = input.value.trim();
+            if (!value) return;
+
+            const category = selectedCategory === "all" ? "work" : selectedCategory;
+            const item = document.createElement("div");
+            item.dataset.goalItem = "true";
+            item.dataset.category = category;
+            item.dataset.done = "false";
+            item.className = "group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-card";
+            item.innerHTML = `
+                <button type="button" data-goal-done class="shrink-0" aria-label="Mark as complete">
+                    <span data-goal-indicator class="block h-5 w-5 rounded-full border border-muted-foreground/40"></span>
+                </button>
+                <div class="flex flex-1 flex-col gap-0.5">
+                    <span data-goal-text class="text-sm text-foreground transition-all"></span>
+                    <span data-goal-category-label class="text-xs capitalize text-muted-foreground/50">${category}</span>
+                </div>
+                <button type="button" data-goal-remove class="shrink-0 opacity-0 transition-opacity group-hover:opacity-100" aria-label="Remove goal">
+                    <i data-lucide="trash-2" class="h-3.5 w-3.5 text-muted-foreground/50 hover:text-destructive"></i>
+                </button>
+            `;
+            item.querySelector("[data-goal-text]").textContent = value;
+            list.appendChild(item);
+            input.value = "";
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+            updateSummary();
+        });
+
+        getItems().forEach(updateGoalVisual);
+        updateSummary();
+    })();
+</script>
+{% endblock %}

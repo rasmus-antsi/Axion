@@ -1,0 +1,132 @@
+{% extends "a_dashboard/base.html" %}
+
+{% block dashboard_content %}
+<div class="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <div class="flex flex-col gap-8">
+        <div class="flex flex-col gap-1">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="book-open" class="h-5 w-5 text-primary"></i>
+                <h1 class="font-serif text-2xl tracking-tight text-foreground lg:text-3xl">Journal</h1>
+            </div>
+            <p class="text-sm text-muted-foreground">Reflect, release, grow</p>
+        </div>
+
+        <section class="flex flex-col gap-4 rounded-2xl border border-primary/10 bg-primary/[0.03] p-6">
+            <div class="flex items-center gap-2">
+                <i data-lucide="sparkles" class="h-3.5 w-3.5 text-primary"></i>
+                <span class="text-xs font-medium uppercase tracking-widest text-primary">Today's prompt</span>
+            </div>
+
+            <p id="journal-prompt" class="font-serif text-lg leading-relaxed text-foreground/80 italic"></p>
+
+            <textarea
+                id="journal-entry-input"
+                rows="6"
+                placeholder="Start writing your thoughts..."
+                class="resize-none rounded-xl border border-border bg-input px-4 py-3 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/40 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/20"
+            ></textarea>
+
+            <div class="flex items-center justify-between">
+                <span id="journal-entry-count" class="text-xs tabular-nums text-muted-foreground/50">0 characters</span>
+                <button
+                    id="journal-save"
+                    type="button"
+                    class="inline-flex items-center rounded-xl bg-primary px-4 py-2 text-sm text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-50 hover:bg-primary/90"
+                    disabled
+                >
+                    Save entry
+                </button>
+            </div>
+        </section>
+
+        <section class="flex flex-col gap-4">
+            <div class="flex items-center gap-2">
+                <i data-lucide="calendar" class="h-4 w-4 text-muted-foreground"></i>
+                <span class="text-xs font-medium uppercase tracking-widest text-muted-foreground">Past reflections</span>
+            </div>
+
+            <div id="journal-history" class="flex flex-col gap-2">
+                <button type="button" data-journal-history-item="3" class="group flex flex-col gap-2 rounded-2xl border border-border bg-card p-5 text-left transition-colors hover:border-border/80">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-muted-foreground">Feb 15</span>
+                        <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-muted-foreground/40 transition-transform" data-journal-chevron></i>
+                    </div>
+                    <p class="text-sm font-serif text-foreground/70 italic">&ldquo;What challenge did you overcome recently?&rdquo;</p>
+                    <p data-journal-content class="hidden text-sm leading-relaxed text-muted-foreground">I finally pushed through the project deadline that had been stressing me out. It felt amazing to submit it ahead of time.</p>
+                </button>
+
+                <button type="button" data-journal-history-item="2" class="group flex flex-col gap-2 rounded-2xl border border-border bg-card p-5 text-left transition-colors hover:border-border/80">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-muted-foreground">Feb 14</span>
+                        <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-muted-foreground/40 transition-transform" data-journal-chevron></i>
+                    </div>
+                    <p class="text-sm font-serif text-foreground/70 italic">&ldquo;Describe a moment of peace from this week.&rdquo;</p>
+                    <p data-journal-content class="hidden text-sm leading-relaxed text-muted-foreground">Walking through the park on Wednesday morning. The frost was still on the grass and everything felt quiet and clean.</p>
+                </button>
+
+                <button type="button" data-journal-history-item="1" class="group flex flex-col gap-2 rounded-2xl border border-border bg-card p-5 text-left transition-colors hover:border-border/80">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-muted-foreground">Feb 13</span>
+                        <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-muted-foreground/40 transition-transform" data-journal-chevron></i>
+                    </div>
+                    <p class="text-sm font-serif text-foreground/70 italic">&ldquo;What is a small win you can celebrate?&rdquo;</p>
+                    <p data-journal-content class="hidden text-sm leading-relaxed text-muted-foreground">I cooked a proper meal instead of ordering takeout. Small step but it made me feel good.</p>
+                </button>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block dashboard_extra_js %}
+<script>
+    (() => {
+        const prompt = document.getElementById("journal-prompt");
+        const input = document.getElementById("journal-entry-input");
+        const count = document.getElementById("journal-entry-count");
+        const save = document.getElementById("journal-save");
+        const history = document.getElementById("journal-history");
+
+        if (!prompt || !input || !count || !save || !history) return;
+
+        const prompts = [
+            "What is one thing you are grateful for today?",
+            "What challenge did you overcome recently?",
+            "What would make today great?",
+            "Describe a moment of peace from this week.",
+            "What is a small win you can celebrate?",
+            "What lesson did you learn this week?",
+            "What are you looking forward to?",
+        ];
+
+        prompt.innerHTML = `&ldquo;${prompts[Math.floor(Math.random() * prompts.length)]}&rdquo;`;
+
+        input.addEventListener("input", () => {
+            count.textContent = `${input.value.length} characters`;
+            save.disabled = !input.value.trim();
+        });
+
+        history.addEventListener("click", (event) => {
+            const item = event.target.closest("[data-journal-history-item]");
+            if (!item) return;
+
+            const content = item.querySelector("[data-journal-content]");
+            const chevron = item.querySelector("[data-journal-chevron]");
+            const isOpen = !content.classList.contains("hidden");
+
+            history.querySelectorAll("[data-journal-history-item]").forEach((entry) => {
+                const entryContent = entry.querySelector("[data-journal-content]");
+                const entryChevron = entry.querySelector("[data-journal-chevron]");
+                entryContent.classList.add("hidden");
+                entryChevron.classList.remove("rotate-90");
+            });
+
+            if (!isOpen) {
+                content.classList.remove("hidden");
+                content.classList.add("animate-in", "fade-in", "slide-in-from-top-1");
+                chevron.classList.add("rotate-90");
+            }
+        });
+    })();
+</script>
+{% endblock %}

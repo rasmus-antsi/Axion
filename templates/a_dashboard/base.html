@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Ember | {{ page_title }}{% endblock %}
+{% block body_class %}min-h-screen{% endblock %}
+
+{% block content %}
+<div id="dashboard-shell" class="dashboard-shell">
+    <div id="sidebar-overlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <aside class="dashboard-sidebar">
+        <div class="flex h-full flex-col">
+            <div class="p-4">
+                <a href="{% url 'dashboard:index' %}" class="sidebar-brand rounded-lg px-1 py-0.5">
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                        <i data-lucide="flame" class="sidebar-icon text-primary"></i>
+                    </div>
+                    <span class="sidebar-brand-text text-sm font-medium tracking-widest uppercase text-foreground">Ember</span>
+                </a>
+            </div>
+
+            <div class="mx-2 h-px bg-sidebar-border"></div>
+
+            <div class="flex min-h-0 flex-1 flex-col overflow-y-auto p-2">
+                <p class="sidebar-section-label px-2 pb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground/60">Menu</p>
+                <nav class="flex flex-col gap-1">
+                    <a href="{% url 'dashboard:index' %}" class="sidebar-nav-link {% if active_page == 'overview' %}active{% endif %}" aria-current="{% if active_page == 'overview' %}page{% else %}false{% endif %}">
+                        <i data-lucide="layout-dashboard" class="sidebar-icon"></i>
+                        <span class="sidebar-text">Overview</span>
+                    </a>
+                    <a href="{% url 'dashboard:goals' %}" class="sidebar-nav-link {% if active_page == 'goals' %}active{% endif %}" aria-current="{% if active_page == 'goals' %}page{% else %}false{% endif %}">
+                        <i data-lucide="target" class="sidebar-icon"></i>
+                        <span class="sidebar-text">Goals</span>
+                    </a>
+                    <a href="{% url 'dashboard:habits' %}" class="sidebar-nav-link {% if active_page == 'habits' %}active{% endif %}" aria-current="{% if active_page == 'habits' %}page{% else %}false{% endif %}">
+                        <i data-lucide="bar-chart-3" class="sidebar-icon"></i>
+                        <span class="sidebar-text">Habits</span>
+                    </a>
+                    <a href="{% url 'dashboard:timer' %}" class="sidebar-nav-link {% if active_page == 'timer' %}active{% endif %}" aria-current="{% if active_page == 'timer' %}page{% else %}false{% endif %}">
+                        <i data-lucide="clock-3" class="sidebar-icon"></i>
+                        <span class="sidebar-text">Focus Timer</span>
+                    </a>
+                    <a href="{% url 'dashboard:journal' %}" class="sidebar-nav-link {% if active_page == 'journal' %}active{% endif %}" aria-current="{% if active_page == 'journal' %}page{% else %}false{% endif %}">
+                        <i data-lucide="book-open" class="sidebar-icon"></i>
+                        <span class="sidebar-text">Journal</span>
+                    </a>
+                    <a href="{% url 'dashboard:mood' %}" class="sidebar-nav-link {% if active_page == 'mood' %}active{% endif %}" aria-current="{% if active_page == 'mood' %}page{% else %}false{% endif %}">
+                        <i data-lucide="heart" class="sidebar-icon"></i>
+                        <span class="sidebar-text">Mood</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="p-3">
+                <button type="button" class="sidebar-footer-link mb-1" aria-label="Settings">
+                    <i data-lucide="settings" class="sidebar-icon"></i>
+                    <span class="sidebar-text">Settings</span>
+                </button>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="sidebar-footer-link w-full hover:bg-destructive/10 hover:text-destructive" aria-label="Sign out">
+                        <i data-lucide="log-out" class="sidebar-icon"></i>
+                        <span class="sidebar-text">Sign out</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <div class="dashboard-main">
+        <header class="flex h-14 items-center gap-3 border-b border-border px-4">
+            <button type="button" data-sidebar-trigger class="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground">
+                <i data-lucide="panel-left" class="h-4 w-4"></i>
+                <span class="sr-only">Toggle sidebar</span>
+            </button>
+            <div class="h-4 w-px bg-border"></div>
+            <div class="flex items-center gap-2">
+                <i data-lucide="flame" class="h-3.5 w-3.5 text-primary md:hidden"></i>
+                <span class="text-xs text-muted-foreground">{{ today|date:"l, M j" }}</span>
+            </div>
+            <div class="ml-auto flex items-center gap-3">
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="flame" class="h-3.5 w-3.5 text-primary"></i>
+                    <span class="text-xs font-medium tabular-nums text-foreground">{{ streak_days }} day streak</span>
+                </div>
+                <div class="sidebar-avatar">{{ user_initial }}</div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-auto">
+            {% block dashboard_content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (() => {
+        const shell = document.getElementById("dashboard-shell");
+        if (!shell) return;
+
+        const triggerButtons = document.querySelectorAll("[data-sidebar-trigger]");
+        const overlay = document.getElementById("sidebar-overlay");
+        const desktopStateKey = "axion_sidebar_collapsed";
+        const mobileMedia = window.matchMedia("(max-width: 767px)");
+
+        const applyDesktopState = (collapsed) => {
+            shell.classList.toggle("sidebar-collapsed", collapsed);
+        };
+
+        const closeMobileSidebar = () => {
+            shell.classList.remove("mobile-sidebar-open");
+        };
+
+        const toggleSidebar = () => {
+            if (mobileMedia.matches) {
+                shell.classList.toggle("mobile-sidebar-open");
+                return;
+            }
+
+            const nextCollapsed = !shell.classList.contains("sidebar-collapsed");
+            applyDesktopState(nextCollapsed);
+            localStorage.setItem(desktopStateKey, nextCollapsed ? "1" : "0");
+        };
+
+        applyDesktopState(localStorage.getItem(desktopStateKey) === "1");
+
+        triggerButtons.forEach((button) => {
+            button.addEventListener("click", toggleSidebar);
+        });
+
+        overlay?.addEventListener("click", closeMobileSidebar);
+        window.addEventListener("resize", () => {
+            if (!mobileMedia.matches) {
+                closeMobileSidebar();
+            }
+        });
+    })();
+</script>
+{% block dashboard_extra_js %}{% endblock %}
+{% endblock %}

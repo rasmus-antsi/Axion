@@ -1,17 +1,90 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Axion{% endblock %}</title>
+    <title>{% block title %}Ember{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        background: "hsl(var(--background) / <alpha-value>)",
+                        foreground: "hsl(var(--foreground) / <alpha-value>)",
+                        card: "hsl(var(--card) / <alpha-value>)",
+                        "card-foreground": "hsl(var(--card-foreground) / <alpha-value>)",
+                        popover: "hsl(var(--popover) / <alpha-value>)",
+                        "popover-foreground": "hsl(var(--popover-foreground) / <alpha-value>)",
+                        primary: "hsl(var(--primary) / <alpha-value>)",
+                        "primary-foreground": "hsl(var(--primary-foreground) / <alpha-value>)",
+                        secondary: "hsl(var(--secondary) / <alpha-value>)",
+                        "secondary-foreground": "hsl(var(--secondary-foreground) / <alpha-value>)",
+                        muted: "hsl(var(--muted) / <alpha-value>)",
+                        "muted-foreground": "hsl(var(--muted-foreground) / <alpha-value>)",
+                        accent: "hsl(var(--accent) / <alpha-value>)",
+                        "accent-foreground": "hsl(var(--accent-foreground) / <alpha-value>)",
+                        destructive: "hsl(var(--destructive) / <alpha-value>)",
+                        "destructive-foreground": "hsl(var(--destructive-foreground) / <alpha-value>)",
+                        border: "hsl(var(--border) / <alpha-value>)",
+                        input: "hsl(var(--input) / <alpha-value>)",
+                        ring: "hsl(var(--ring) / <alpha-value>)",
+                        sidebar: "hsl(var(--sidebar) / <alpha-value>)",
+                        "sidebar-foreground": "hsl(var(--sidebar-foreground) / <alpha-value>)",
+                        "sidebar-primary": "hsl(var(--sidebar-primary) / <alpha-value>)",
+                        "sidebar-primary-foreground": "hsl(var(--sidebar-primary-foreground) / <alpha-value>)",
+                        "sidebar-accent": "hsl(var(--sidebar-accent) / <alpha-value>)",
+                        "sidebar-accent-foreground": "hsl(var(--sidebar-accent-foreground) / <alpha-value>)",
+                        "sidebar-border": "hsl(var(--sidebar-border) / <alpha-value>)",
+                        "sidebar-ring": "hsl(var(--sidebar-ring) / <alpha-value>)",
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "system-ui", "sans-serif"],
+                        serif: ["Playfair Display", "Georgia", "serif"],
+                    },
+                    borderRadius: {
+                        lg: "var(--radius)",
+                        md: "calc(var(--radius) - 2px)",
+                        sm: "calc(var(--radius) - 4px)",
+                    },
+                    keyframes: {
+                        "fade-in": {
+                            "0%": { opacity: "0" },
+                            "100%": { opacity: "1" },
+                        },
+                        "slide-in-from-top-1": {
+                            "0%": { opacity: "0", transform: "translateY(-0.25rem)" },
+                            "100%": { opacity: "1", transform: "translateY(0)" },
+                        },
+                        "slide-in-from-bottom-2": {
+                            "0%": { opacity: "0", transform: "translateY(0.5rem)" },
+                            "100%": { opacity: "1", transform: "translateY(0)" },
+                        },
+                    },
+                    animation: {
+                        "fade-in": "fade-in 220ms ease",
+                        "slide-in-from-top-1": "slide-in-from-top-1 220ms ease",
+                        "slide-in-from-bottom-2": "slide-in-from-bottom-2 220ms ease",
+                    },
+                },
+            },
+        };
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="bg-background text-foreground antialiased {% block body_class %}{% endblock %}">
     {% block content %}{% endblock %}
+    <script>
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

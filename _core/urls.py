@@ -17,12 +17,17 @@ Including another URLconf
 
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import path
+from django.views.generic import RedirectView
+from django.urls import include, path
 
 from .views import LandingView, SignupView
 
 urlpatterns = [
     path("", LandingView.as_view(), name="landing"),
+    path("dashboard/", include("a_dashboard.urls")),
+    path("goals/", RedirectView.as_view(pattern_name="dashboard:goals", permanent=False)),
+    path("habits/", RedirectView.as_view(pattern_name="dashboard:habits", permanent=False)),
+    path("journal/", RedirectView.as_view(pattern_name="dashboard:journal", permanent=False)),
     path("accounts/signup/", SignupView.as_view(), name="signup"),
     path(
         "accounts/login/",
